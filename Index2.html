@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoria WCAG Avançada</title>
+
+<style>
+body { font-family: Arial; margin: 0; }
+
+/* HEADER */
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #100e47;
+  color: white;
+  padding: 10px;
+}
+header div {
+  display: flex;
+  flex-direction: column;
+}
+.alterar-fundo{
+display: flex;
+right: 10000px;;
+}
+/* esconder visualmente mas manter acessível */
+.sr-only {
+  position: absolute;
+  left: -9999px;
+}
+
+/* conteúdo */
+main { padding: 20px; }
+
+section {
+  margin-bottom: 25px;
+  border: 1px solid #ccc;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+.ok { color: green; }
+.erro { color: red; }
+
+/* contraste exemplo */
+.contraste-ruim {
+  background: #ccc;
+  color: #aaa;
+  padding: 10px;
+}
+
+.contraste-bom {
+  background: #100e47;
+  color: #487dae;
+  padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+
+  ... <!-- Conteúdo da página libras marcio -->
+
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+  </script>
+
+<script src="https://cdn.userway.org/widget.js" data-account="SEU_ID_UNICO"></script>
+
+
+
+
+<header>
+  <img src="logo.png" alt="Logotipo da Universidade meta" width="110" height="120">
+
+  <div>
+    <h1>Acessibilidade para Internet</h1>
+    <p>Desenvolvedor João Paulo</p>
+  </div>
+
+  <div class="alterar-fundo">
+<button id="click">Contraste</button>
+</div>
+</header>
+  <head>
+    
+<link rel="alternate stylesheet" href="escuro.css" title="2">
+<link rel="alternate stylesheet" href="claro.css" title="1">
+
+<script src="jquery-1.11.3.js"></script>
+<script type="text/javascript" src="alterar.js"></script>
+
+</head>
+
+<main>
+
+<h2>Checklist de Atividades</h2>
+<ul id="resultado"></ul>
+
+<section>
+  <h3>Imagem (ALT)</h3>
+  <img src="https://picsum.photos/200" alt="Exemplo de imagem acessível">
+</section>
+<source src="https://www.youtube.com/watch?v=Jb9Ebe_rA8M&list=PLWQe5YBUBvNT6jatjhTn3TTcj23CF4ioZ&index=8" type="video/mp4">
+
+<section>
+<video controls width="300">
+
+
+</video>
+</section>
+
+<section>
+  <h3>Botão com ARIA</h3>
+  <button aria-label="Fechar janela">X</button>
+</section>
+
+<section>
+  <h3>Contraste</h3>
+  <div class="contraste-ruim">Texto com contraste ruim</div>
+  <div class="contraste-bom">Texto com bom contraste</div>
+</section>
+
+</main>
+
+<script>
+function add(msg, ok){
+  const li = document.createElement("li");
+  li.innerHTML = msg + " → " + (ok ? "✔" : "✘");
+  li.className = ok ? "ok" : "erro";
+  document.getElementById("resultado").appendChild(li);
+}
+
+// 🔹 CONTRASTE WCAG (cálculo real)
+function luminancia(r,g,b){
+  const a = [r,g,b].map(v=>{
+    v/=255;
+    return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);
+  });
+  return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
+}
+
+function contraste(c1, c2){
+  const l1 = luminancia(...c1);
+  const l2 = luminancia(...c2);
+  return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+}
+
+function hexToRgb(hex){
+  hex = hex.replace("#","");
+  return [
+    parseInt(hex.substring(0,2),16),
+    parseInt(hex.substring(2,4),16),
+    parseInt(hex.substring(4,6),16)
+  ];
+}
+
+// 🔍 AUDITORIA
+function auditoria(){
+
+  // 1. ALT
+  let altOK = true;
+  document.querySelectorAll("img").forEach(img=>{
+    if(!img.alt || img.alt.trim()==="") altOK=false;
+  });
+  add("Atividades Complementares.", altOK);
+
+  // 2. ARIA
+  let ariaOK = false;
+  document.querySelectorAll("button").forEach(btn=>{
+    if(btn.getAttribute("aria-label")) ariaOK = true;
+  });
+  add("Atividade Avaliativas.", ariaOK);
+
+  // 3. CONTRASTE
+  let contrasteOK = true;
+  document.querySelectorAll("div").forEach(div=>{
+    const style = getComputedStyle(div);
+    const cor = style.color;
+    const bg = style.backgroundColor;
+
+    if(cor && bg){
+      const rgb1 = cor.match(/\d+/g).map(Number);
+      const rgb2 = bg.match(/\d+/g).map(Number);
+      const ratio = contraste(rgb1, rgb2);
+
+      if(ratio < 4.5){
+        contrasteOK = false;
+      }
+    }
+  });
+  add("Projetos.", contrasteOK);
+
+}
+
+auditoria();
+</script>
+
+</body>
+</html>
